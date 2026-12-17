@@ -61,6 +61,10 @@ static int open_path(JNIEnv *env, jstring jpath, int flags) {
 
 static int io_err(ssize_t n) { return n < 0 ? errno : EIO; }
 
+// f2fs silently turns O_DIRECT into buffered I/O on some devices (e.g. encryption without inline crypto);
+// dropping the file's clean pages keeps reads from being served by the page cache there. Best effort.
+static void drop_cache(int fd) { posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED); }
+
 // ---- Storage ----
 
 JNIEXPORT jdouble JNICALL
@@ -93,6 +97,7 @@ Java_jp_androplus_bench_NativeBench_seqRead(JNIEnv *env, jclass cls, jstring jpa
     (void) cls;
     int fd = open_path(env, jpath, O_RDONLY | O_DIRECT);
     if (fd < 0) return throw_errno(env, "open", -fd);
+    drop_cache(fd);
     uint8_t *buf = alloc_aligned(block);
     if (!buf) {
         close(fd);
@@ -156,6 +161,7 @@ Java_jp_androplus_bench_NativeBench_randomIo(JNIEnv *env, jclass cls, jobjectArr
             while (i-- > 0) close(fds[i]);
             return throw_errno(env, "open", err);
         }
+        if (!write) drop_cache(fds[i]);
     }
     atomic_int stop = 0;
     rand_arg args[MAX_THREADS];
@@ -332,20 +338,25 @@ Java_jp_androplus_bench_NativeBench_memLatency(JNIEnv *env, jclass cls, jlong by
         *(void **) (buf + (size_t) order[i] * line) = buf + (size_t) order[(i + 1) % n] * line;
     free(order);
 
+    // Fails when the app is in the background cpuset (little cores only); never report an unpinned result.
     cpu_set_t old, set;
-    int pinned = sched_getaffinity(0, sizeof old, &old) == 0;
     CPU_ZERO(&set);
     CPU_SET(cpu, &set);
-    if (pinned) sched_setaffinity(0, sizeof set, &set);
+    if (sched_getaffinity(0, sizeof old, &old) != 0 || sched_setaffinity(0, sizeof set, &set) != 0) {
+        int err = errno;
+        munmap(buf, bytes);
+        return throw_errno(env, "pin to CPU", err);
+    }
 
     void **p = (void **) buf;
     for (size_t i = 0; i < n; i++) p = *p;  // warm up TLB/page tables once
+    int one_cycle = p == (void **) buf;     // n steps must return to the start, or the chain is broken
     double t0 = now_sec();
     for (jlong i = 0; i < loads; i++) p = *p;
     double t = now_sec() - t0;
     g_sink += (uintptr_t) p;
 
-    if (pinned) sched_setaffinity(0, sizeof old, &old);
+    sched_setaffinity(0, sizeof old, &old);
     munmap(buf, bytes);
-    return t * 1e9 / loads;
+    return one_cycle ? t * 1e9 / loads : throw_errno(env, "latency chain is not one cycle", EINVAL);
 }

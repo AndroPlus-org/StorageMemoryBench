@@ -39,6 +39,7 @@
     <string name="cpu_fmt">CPU %d</string>
     <string name="cpu_cap_fmt">CPU %1$d（クロック上限 %2$.2f / %3$.2f GHz）</string>
     <string name="throttled_warning">CPUのクロックが制限されています（発熱や電力制御）。レイテンシが高く出るため、端末を冷ましてから再計測してください。</string>
+    <string name="left_app_warning">テスト中にアプリが画面から離れたため、結果が不正確な可能性があります。再計測してください。</string>
     <string-array name="thermal_status">
         <item>なし</item>
         <item>軽度</item>

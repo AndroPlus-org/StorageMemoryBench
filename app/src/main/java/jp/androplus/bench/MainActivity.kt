@@ -69,6 +69,12 @@ class MainActivity : Activity() {
         setRunning(running)
     }
 
+    override fun onStop() {
+        // In the background Android moves the app to the little-core cpuset, so the numbers stop being comparable.
+        if (running) leftDuringRun = true
+        super.onStop()
+    }
+
     override fun onDestroy() {
         if (current === this) current = null
         super.onDestroy()
@@ -77,21 +83,16 @@ class MainActivity : Activity() {
     private fun start(storage: Boolean, memory: Boolean) {
         if (running) return
         running = true
+        leftDuringRun = false
         setRunning(true)
         val results = Results(deviceTitle(), deviceDetail())
         last = results
         render(results)
         thread(name = "bench") {
             val before = conditions()
-            try {
-                if (storage) {
-                    results.sections += storageTest()
-                    ui { render(results) }
-                }
-                if (memory) results.sections += memoryTest()
-            } catch (e: Exception) {
-                results.error = getString(R.string.error_fmt, e.message)
-            }
+            if (storage) runTest(results, ::storageTest)
+            if (memory) runTest(results, ::memoryTest)
+            if (leftDuringRun) results.errors += getString(R.string.left_app_warning)
             results.conditions = getString(R.string.conditions_fmt, before, conditions())
             running = false
             ui {
@@ -100,6 +101,16 @@ class MainActivity : Activity() {
                 setRunning(false)
             }
         }
+    }
+
+    /** A failing test reports its error and lets the next one run. */
+    private fun runTest(results: Results, test: () -> Section) {
+        try {
+            results.sections += test()
+        } catch (e: Exception) {
+            results.errors += getString(R.string.error_fmt, e.message)
+        }
+        ui { render(results) }
     }
 
     private fun setRunning(on: Boolean) {
@@ -111,6 +122,8 @@ class MainActivity : Activity() {
     // ---- Tests (worker thread) ----
 
     private fun storageTest(): Section {
+        // Files left by a run that was killed would otherwise hold up to 4 GiB and shrink the free space below.
+        filesDir.listFiles { f -> f.name.endsWith(".tmp") }?.forEach { it.delete() }
         val free = StatFs(filesDir.path).availableBytes // filesDir lives on /data, i.e. the internal UFS
         val size = minOf(STORAGE_FILE, (free - STORAGE_RESERVE) / SEQ_BLOCK * SEQ_BLOCK)
         if (size < STORAGE_MIN) throw IOException(getString(R.string.err_space, (STORAGE_MIN + STORAGE_RESERVE) shr 20))
@@ -254,6 +267,7 @@ class MainActivity : Activity() {
         card.addView(label(r.device, 22f, PRIMARY, bold = true))
         card.addView(label(r.detail, 12f, SECONDARY), margins(top = 2))
         card.addView(legend(), margins(top = 12))
+        r.errors.forEach { card.addView(label(it, 13f, ERROR, bold = true), margins(top = 12)) }
         for (s in r.sections) {
             card.addView(label(s.title, 17f, PRIMARY, bold = true), margins(top = 16))
             card.addView(label(s.note, 11f, SECONDARY))
@@ -265,7 +279,6 @@ class MainActivity : Activity() {
                 card.addView(gridRow(row.label, row.cells.map { tile(it, showTitle = s.columns == null) }), margins(top = 6))
             }
         }
-        r.error?.let { card.addView(label(it, 14f, ERROR), margins(top = 16)) }
         if (r.conditions.isNotEmpty()) card.addView(label(r.conditions, 11f, SECONDARY), margins(top = 16))
     }
 
@@ -364,6 +377,7 @@ class MainActivity : Activity() {
         val text = buildString {
             appendLine(r.device)
             appendLine(r.detail)
+            r.errors.forEach { appendLine().appendLine(it) }
             for (s in r.sections) {
                 appendLine().appendLine("[${s.title}] ${s.note}")
                 s.warning?.let { appendLine(it) }
@@ -374,7 +388,6 @@ class MainActivity : Activity() {
                     appendLine(" [${tiers[m.tier()]}]")
                 }
             }
-            r.error?.let { appendLine().appendLine(it) }
             if (r.conditions.isNotEmpty()) appendLine().append(r.conditions)
         }
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
@@ -400,7 +413,7 @@ class MainActivity : Activity() {
 
         @Volatile var conditions = ""
 
-        @Volatile var error: String? = null
+        val errors = CopyOnWriteArrayList<String>()
     }
 
     companion object {
@@ -409,6 +422,8 @@ class MainActivity : Activity() {
         private var last: Results? = null
 
         @Volatile private var running = false
+
+        @Volatile private var leftDuringRun = false
         private val main = Handler(Looper.getMainLooper())
 
         private fun ui(block: MainActivity.() -> Unit) {

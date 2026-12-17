@@ -39,6 +39,7 @@
     <string name="cpu_fmt">CPU %d</string>
     <string name="cpu_cap_fmt">CPU %1$d (clock limit %2$.2f / %3$.2f GHz)</string>
     <string name="throttled_warning">The CPU clock is limited (heat or power control), so latency reads high. Let the phone cool down and measure again.</string>
+    <string name="left_app_warning">The app left the screen during the test, so the results may be wrong. Please measure again.</string>
     <string-array name="thermal_status">
         <item>none</item>
         <item>light</item>
