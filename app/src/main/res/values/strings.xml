@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Storage &amp; Memory Bench</string>
+    <string name="intro">For stable results: close other apps, unplug the charger, let the phone cool down, and keep the screen on. Each test runs 3 times; the median and the min–max range are shown. The storage test needs about 5 GB of free space.</string>
+    <string name="btn_storage">Storage</string>
+    <string name="btn_memory">Memory</string>
+    <string name="btn_all">Run all</string>
+    <string name="btn_share">Share as text</string>
+    <string name="progress_fmt">%1$s (%2$d/%3$d)…</string>
+    <string name="done">Done</string>
+    <string name="error_fmt">Error: %s</string>
+    <string name="err_space">Not enough free space (at least %d MiB needed).</string>
+    <string name="ram_fmt">RAM: %.1f GB</string>
+    <string name="storage_fmt">Storage: %1$.0f GB (free %2$.0f GB)</string>
+    <string name="app_fmt">App %s</string>
+    <string name="condition_fmt">%1$.1f °C · thermal %2$s · charging %3$s · battery %4$d%%</string>
+    <string name="conditions_fmt">Start: %1$s\nEnd: %2$s</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+    <string name="seq_read">Sequential read (1 MiB)</string>
+    <string name="seq_write">Sequential write (1 MiB)</string>
+    <string name="rand_read_fmt">Random read 4K (%d threads)</string>
+    <string name="rand_write_fmt">Random write 4K (%d threads)</string>
+    <string name="mem_read">Read bandwidth</string>
+    <string name="mem_write">Write bandwidth</string>
+    <string name="mem_copy">Copy bandwidth</string>
+    <string name="btn_save">Save image</string>
+    <string name="storage_note_fmt">%1$d MiB test data · O_DIRECT · median of %2$d runs · Q = queue depth, T = threads</string>
+    <string name="memory_note_fmt">%1$d MiB buffer · bandwidth on %2$d threads · latency on %3$s · median of %4$d runs</string>
+    <string name="range_fmt">Range %s</string>
+    <string name="preparing">Preparing test files</string>
+    <string name="legend_note">Tiers are rough guides based on this app\'s own measurements.</string>
+    <string name="saved_fmt">Saved to %s</string>
+    <string name="save_failed">Could not save the image.</string>
+    <string name="col_read">Read</string>
+    <string name="col_write">Write</string>
+    <string name="mem_latency">Latency</string>
+    <string name="lower_is_better">Lower is better</string>
+    <string name="cpu_fmt">CPU %d</string>
+    <string name="cpu_cap_fmt">CPU %1$d (clock limit %2$.2f / %3$.2f GHz)</string>
+    <string name="throttled_warning">The CPU clock is limited (heat or power control), so latency reads high. Let the phone cool down and measure again.</string>
+    <string-array name="thermal_status">
+        <item>none</item>
+        <item>light</item>
+        <item>moderate</item>
+        <item>severe</item>
+        <item>critical</item>
+        <item>emergency</item>
+        <item>shutdown</item>
+    </string-array>
+    <string-array name="tiers">
+        <item>Entry</item>
+        <item>Mid-range</item>
+        <item>High-end</item>
+        <item>Flagship</item>
+    </string-array>
+</resources>

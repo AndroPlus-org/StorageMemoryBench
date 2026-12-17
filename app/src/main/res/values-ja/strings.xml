@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ストレージ・メモリベンチ</string>
+    <string name="intro">安定した結果のために、他のアプリを閉じ、充電器を外し、端末を冷ましてから画面をつけたまま計測してください。各テストを3回実行し、中央値と最小〜最大の範囲を表示します。ストレージテストには約5 GBの空き容量が必要です。</string>
+    <string name="btn_storage">ストレージ</string>
+    <string name="btn_memory">メモリ</string>
+    <string name="btn_all">すべて実行</string>
+    <string name="btn_share">テキストで共有</string>
+    <string name="progress_fmt">%1$s（%2$d/%3$d）…</string>
+    <string name="done">完了</string>
+    <string name="error_fmt">エラー: %s</string>
+    <string name="err_space">空き容量が足りません（%d MiB以上必要です）。</string>
+    <string name="ram_fmt">RAM: %.1f GB</string>
+    <string name="storage_fmt">ストレージ: %1$.0f GB（空き %2$.0f GB）</string>
+    <string name="app_fmt">アプリ %s</string>
+    <string name="condition_fmt">%1$.1f °C・熱状態 %2$s・充電 %3$s・電池 %4$d%%</string>
+    <string name="conditions_fmt">開始時: %1$s\n終了時: %2$s</string>
+    <string name="yes">はい</string>
+    <string name="no">いいえ</string>
+    <string name="seq_read">シーケンシャル読み込み（1 MiB）</string>
+    <string name="seq_write">シーケンシャル書き込み（1 MiB）</string>
+    <string name="rand_read_fmt">ランダム読み込み 4K（%dスレッド）</string>
+    <string name="rand_write_fmt">ランダム書き込み 4K（%dスレッド）</string>
+    <string name="mem_read">読み込み帯域</string>
+    <string name="mem_write">書き込み帯域</string>
+    <string name="mem_copy">コピー帯域</string>
+    <string name="btn_save">画像を保存</string>
+    <string name="storage_note_fmt">テストデータ %1$d MiB・O_DIRECT・%2$d回の中央値・Q=キュー深度 T=スレッド数</string>
+    <string name="memory_note_fmt">バッファ %1$d MiB・帯域 %2$dスレッド・レイテンシ %3$s・%4$d回の中央値</string>
+    <string name="range_fmt">範囲 %s</string>
+    <string name="preparing">テストファイルを準備中</string>
+    <string name="legend_note">区分は本アプリでの計測値を基準にした目安です。</string>
+    <string name="saved_fmt">保存しました: %s</string>
+    <string name="save_failed">画像を保存できませんでした。</string>
+    <string name="col_read">読み込み</string>
+    <string name="col_write">書き込み</string>
+    <string name="mem_latency">レイテンシ</string>
+    <string name="lower_is_better">低いほど高速</string>
+    <string name="cpu_fmt">CPU %d</string>
+    <string name="cpu_cap_fmt">CPU %1$d（クロック上限 %2$.2f / %3$.2f GHz）</string>
+    <string name="throttled_warning">CPUのクロックが制限されています（発熱や電力制御）。レイテンシが高く出るため、端末を冷ましてから再計測してください。</string>
+    <string-array name="thermal_status">
+        <item>なし</item>
+        <item>軽度</item>
+        <item>中程度</item>
+        <item>深刻</item>
+        <item>危険</item>
+        <item>緊急</item>
+        <item>シャットダウン</item>
+    </string-array>
+    <string-array name="tiers">
+        <item>エントリー</item>
+        <item>ミドル</item>
+        <item>ハイエンド</item>
+        <item>フラッグシップ</item>
+    </string-array>
+</resources>

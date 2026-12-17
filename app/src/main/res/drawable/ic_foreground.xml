@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bar chart on the 108dp adaptive-icon canvas, kept inside the 66dp safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,70h10v-14h-10z M49,70h10v-26h-10z M64,70h10v-36h-10z M32,74h44v3h-44z" />
+</vector>
